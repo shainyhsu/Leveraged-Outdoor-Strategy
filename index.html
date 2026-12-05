@@ -1528,7 +1528,7 @@ if (typeof module !== 'undefined' && module.exports) {
   function renderIntake() {
     if (!st.trip.code) { st.trip.code = newTripCode(); saveState(); }
     $('#intake').innerHTML = '<div class="subhead"><h3>' + L('隊員表單', 'Member form') + '</h3><button type="button" class="linkbtn" data-act="newcode">' + L('換一條新連結', 'Make a new link') + '</button></div>' +
-      '<p class="note">' + L('先在 ① 填「結束日期」，連結才會生效。把連結傳給隊員（LINE、訊息都可以）；隊員勾同意聲明後送出，送出的人可以在同一頁看到全隊的照應清單。回覆依姓名彙整成隊員卡；資料在結束日後第 3 天自動刪除。臨時加入、沒填表的人，請列印同意書現場簽名。', 'Fill in the end date in ① first; the link only works after that. Send the link to members (LINE or any chat). Members tick the consent and send; anyone who has sent can see the whole team\'s care list on the same page. Replies become member cards by name, and are deleted 3 days after the end date. For late joiners who did not fill in the form, print the waiver and have them sign on site.') + '</p>' +
+      '<p class="note">' + L('先在 ① 填「結束日期」，連結才會生效。用訊息 App 把連結傳給隊員；隊員勾同意聲明後送出，送出的人可以在同一頁看到全隊的照應清單。回覆依姓名彙整成隊員卡；資料在結束日後第 3 天自動刪除。臨時加入、沒填表的人，請列印同意書現場簽名。', 'Fill in the end date in ① first; the link only works after that. Send the link to members through any messaging app. Members tick the consent and send; anyone who has sent can see the whole team\'s care list on the same page. Replies become member cards by name, and are deleted 3 days after the end date. For late joiners who did not fill in the form, print the waiver and have them sign on site.') + '</p>' +
       '<div class="row-btns"><button type="button" class="btn" data-act="form-share">' + L('分享表單連結', 'Share form link') + '</button><button type="button" class="btn ghost" data-act="form-copy">' + L('複製連結', 'Copy link') + '</button>' +
       '<button type="button" class="btn ghost" data-act="form-pull">' + L('抓取表單回覆', 'Pull replies') + '</button>' +
       '<button type="button" class="btn ghost" data-act="waiver">' + L('列印臨時加入同意書', 'Print late-joiner waiver') + '</button><span class="msg" id="form-msg" role="status">' + esc(ui.formMsg || '') + '</span></div>';
@@ -1545,7 +1545,7 @@ if (typeof module !== 'undefined' && module.exports) {
     let k = keyFor(code);
     const sig = tripSig();
     if (k && !force && regSig === sig) return k;
-    const fresh = !k;   // V38: no key for this code on this device yet, so this registers a new trip
+    const fresh = !k;   // stats: no key for this code on this device yet, so this registers a new trip
     if (!k) k = skRid(24);
     const r = await apiPost({ a: 'create', code, keyHash: await sha256hex(k), name: st.trip.name, start: st.trip.date || '', end: st.trip.end });
     if (r.ok) { keySet(code, k); regSig = sig; if (fresh && window.umami) umami.track('leverage-trip'); return k; }
@@ -2205,8 +2205,9 @@ if (typeof module !== 'undefined' && module.exports) {
     if (!b) return;
     if (b.closest('summary')) e.preventDefault();
     const act = b.dataset.act, id = b.dataset.m;
-    const ex = { a4: 'jpg', 'copy-sum': 'text' }[act];   // V38: exports are counted; nothing about the team is sent
+    const ex = { a4: 'jpg', 'copy-sum': 'text' }[act];   // stats: exports and the first steps are counted; nothing about the team is sent
     if (ex && window.umami) umami.track('leverage-export', { as: ex });
+    if (act === 'clear-example' && window.umami) umami.track('leverage-start');
     if (act === 'fold-up') {   // 底部收合：收起來後把標題列拉回畫面、焦點放回標題列
       const d = document.getElementById(b.dataset.t);
       if (d) { d.open = false; if (d.dataset.m) ui.open[d.dataset.m] = false; d.scrollIntoView({ block: 'nearest' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true }); }
@@ -2250,6 +2251,7 @@ if (typeof module !== 'undefined' && module.exports) {
       if (!st.trip.end) { done(L('先在 ① 填「結束日期」，隊員連結才會生效', 'Fill in the end date in ① first; the member link works after that')); return; }
       if (regSig !== tripSig()) { done(L('連結登記中，請幾秒後再按一次', 'Registering the link; tap again in a few seconds')); pullForm(true); return; }
       const copy = () => copyText(link, () => done(L('已複製連結', 'Link copied')), () => done(L('無法複製，請改用分享', 'Could not copy; use Share')));
+      if (window.umami) umami.track('leverage-form');   // stats: the member-form link shared or copied
       if (act === 'form-share' && navigator.share) navigator.share({ title: L('上山籌碼評估｜隊員自評', 'Trip leverage self-rating') + (st.trip.name ? '｜' + st.trip.name : ''), text: L('請填寫行前自評', 'Please fill in your pre-trip self-rating'), url: link }).catch(() => {});
       else copy();
     } else if (act === 'form-pull') {
