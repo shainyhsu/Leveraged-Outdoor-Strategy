@@ -37,12 +37,13 @@ Draws on the Adventure Experience Paradigm, FEMA THIRA/SPR, performance profilin
 
 ## Tech
 
-Single HTML page on GitHub Pages (interface in Traditional Chinese or English). Ratings stay in the browser; member self-ratings go through a Google Apps Script backend (apps-script/Code.gs) into a private sheet. Only the device that made the trip link holds the leader key that reads all replies back; members who have sent see the team's care list; everything is deleted on the 3rd day after the trip's end date. Save and share links carry no health details. The page includes a search description, canonical URL, Open Graph tags and JSON-LD structured data for search engines and link previews.
+Single HTML page on GitHub Pages (interface in Traditional Chinese or English). Ratings stay in the browser; member self-ratings go through a Google Apps Script backend (apps-script/Code.gs) into a private sheet. Only the device that made the trip link holds the leader key that reads all replies back; members who have sent see the team's care list; everything is deleted on the 3rd day after the trip's end date. Save and share links carry no health details. The page includes a search description, canonical URL, Open Graph tags and JSON-LD structured data for search engines and link previews. The leader page counts visits and two steps (a trip registered, an export) with Umami, without cookies and without names, scores, health details or links; the member page has no stats.
 
 ## Version history
 
 Newest first. Times are Taiwan time (UTC+8). Also kept in [CHANGELOG.md](CHANGELOG.md).
 
+- V38 | 2026-12-06 06:18 | Visitor stats (Umami, as on the other outdoor tools) on the leader page only: page views, a trip registered for the member form, and the A4 and text exports. Nothing about the trip, the team or anyone's health is sent, the part of the address after ? or # is left out, copies outside shainyhsu.github.io and browsers switched off at shainyhsu.github.io/?notrack=1 are skipped, and the member page has no stats.
 - V37 | 2026-11-25 09:35 | The light/dark switch now also keeps <meta name="color-scheme"> in step with the theme, as Modern Web Guidance asks; colors and layout unchanged.
 - V36 | 2026-11-25 09:01 | Modern Web Guidance cleanup, layout unchanged: the screen-reader-only text is hidden with clip-path instead of the deprecated clip, and the printout breaks pages with break-after instead of page-break-after.
 - V35 | 2026-11-17 00:56 | The link to the hiking tool uses its new name, Hike Time Estimator & Walk Record Analysis (步程試算 與 實走紀錄分析), and the English sentence no longer has a space before its full stop

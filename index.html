@@ -1545,9 +1545,10 @@ if (typeof module !== 'undefined' && module.exports) {
     let k = keyFor(code);
     const sig = tripSig();
     if (k && !force && regSig === sig) return k;
+    const fresh = !k;   // V38: no key for this code on this device yet, so this registers a new trip
     if (!k) k = skRid(24);
     const r = await apiPost({ a: 'create', code, keyHash: await sha256hex(k), name: st.trip.name, start: st.trip.date || '', end: st.trip.end });
-    if (r.ok) { keySet(code, k); regSig = sig; return k; }
+    if (r.ok) { keySet(code, k); regSig = sig; if (fresh && window.umami) umami.track('leverage-trip'); return k; }
     if (r.err === 'taken') return '';
     throw new Error(r.err || 'create');
   }
@@ -2204,6 +2205,8 @@ if (typeof module !== 'undefined' && module.exports) {
     if (!b) return;
     if (b.closest('summary')) e.preventDefault();
     const act = b.dataset.act, id = b.dataset.m;
+    const ex = { a4: 'jpg', 'copy-sum': 'text' }[act];   // V38: exports are counted; nothing about the team is sent
+    if (ex && window.umami) umami.track('leverage-export', { as: ex });
     if (act === 'fold-up') {   // 底部收合：收起來後把標題列拉回畫面、焦點放回標題列
       const d = document.getElementById(b.dataset.t);
       if (d) { d.open = false; if (d.dataset.m) ui.open[d.dataset.m] = false; d.scrollIntoView({ block: 'nearest' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true }); }
@@ -2315,6 +2318,7 @@ if (typeof module !== 'undefined' && module.exports) {
 })();
 
 </script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="63c8bf83-5826-4ce5-bda6-06b1946cbe8b" data-domains="shainyhsu.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
 <script>(function(){var r=document.documentElement,b=document.getElementById("themeToggle");if(!b)return;var SUN='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',MOON='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';function sync(){var d=r.getAttribute("data-theme")!=="light",m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=d?"dark":"light";b.innerHTML=d?SUN:MOON;var l=d?"切換為淺色模式 / Light mode":"切換為深色模式 / Dark mode";b.title=l;b.setAttribute("aria-label",l)}b.addEventListener("click",function(){var n=r.getAttribute("data-theme")==="light"?"dark":"light";r.setAttribute("data-theme",n);try{localStorage.setItem("theme",n)}catch(e){}sync();try{window.dispatchEvent(new CustomEvent("themechange",{detail:n}))}catch(e){}});sync()})()</script>
 </body>
 </html>
