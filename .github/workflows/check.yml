@@ -1,0 +1,50 @@
+# Automated checks on every pull request and every push to main.
+# The same file is in each of Shainy's tool repos; the scripts are in .github/scripts/.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  checks:
+    name: Syntax, unit tests, smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Script syntax (inline <script> blocks, .gs files)
+        run: node .github/scripts/syntax.mjs
+
+      - name: Unit tests (tests/*.test.js)
+        run: |
+          shopt -s nullglob
+          for f in tests/*.test.js; do echo "== $f"; node "$f"; done
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Smoke test (light and dark, both languages)
+        run: node .github/scripts/smoke.mjs
